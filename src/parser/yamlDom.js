@@ -181,6 +181,39 @@ function escapeHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
+/**
+ * Serialize JSON-LD for embedding in an HTML `<script>` element.
+ * Escapes `<`, `>`, `&`, U+2028 and U+2029 so values such as `</script>`
+ * or `<!--` cannot end the block; `JSON.parse` recovers the same data.
+ * @param {unknown} ldJson
+ */
+export function serializeJsonLdForHtml(ldJson) {
+  return JSON.stringify(ldJson, null, 2)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+/**
+ * JSON-LD `<script type="application/ld+json">` tag with HTML-safe payload.
+ * @param {unknown} ldJson
+ */
+export function ldScriptTag(ldJson) {
+  return `<script type="application/ld+json">${serializeJsonLdForHtml(ldJson)}</script>`;
+}
+
+/**
+ * Keep CSS from closing its HTML `<style>` element. `<` is written as the
+ * CSS hex escape `\3c `, which preserves stylesheet meaning (including `>`
+ * combinators) while making `</style>` inert in HTML.
+ * @param {unknown} css
+ */
+export function escapeCssForStyleElement(css) {
+  return String(css).replace(/</g, '\\3c ');
+}
+
 function escapeAttr(s) {
   return escapeHtml(s);
 }
@@ -402,7 +435,7 @@ export function renderTree(tree, options = {}) {
   const implicit = discoverImplicitSchemas(contentMap, trackedElements, registry);
   const ldJson = buildLdDocument(ldCollected, contentMap, implicit);
   const html = parts.filter(Boolean).join('\n');
-  const ldScript = `<script type="application/ld+json">${JSON.stringify(ldJson, null, 2)}</script>`;
+  const ldScript = ldScriptTag(ldJson);
 
   if (options.strict) {
     validateRendered({
@@ -454,7 +487,7 @@ function parseHeadBlock(value, ctx) {
       parts.push(renderHeadLink(v));
     } else if (k === 'css' || k === 'style') {
       const css = typeof v === 'string' ? v : cssMapToCss(v);
-      if (css.trim()) parts.push(`<style>\n${css}\n</style>`);
+      if (css.trim()) parts.push(`<style>\n${escapeCssForStyleElement(css)}\n</style>`);
     } else {
       parts.push(renderNode(k, v, ctx));
     }

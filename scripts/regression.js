@@ -115,5 +115,7 @@ for (const f of fs.readdirSync(path.join(root, 'live')).filter((f) => f.endsWith
   run(`live/${f} --strict`, [cli, path.join('live', f), '--strict']);
 }
 
+run('doc html escape', [path.join('scripts', 'doc-html-escape.js')]);
+
 console.log(`\n${count - failed}/${count} passed`);
 process.exit(failed ? 1 : 0);
