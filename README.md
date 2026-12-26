@@ -45,6 +45,8 @@ npm install
 npm start
 ```
 
+The server binds `127.0.0.1:3847` by default. Set `HOST` to listen on another address (`HOST=0.0.0.0 npm start`); `PORT` still overrides the port.
+
 Open [http://localhost:3847](http://localhost:3847) for the live sync demo (DefinedTerm concept card + knowledge watches). Then browse the reading room at [http://localhost:3847/live/](http://localhost:3847/live/) — hello, exotic HTML5, Semantic Web mockup, feed, and watch lab.
 
 ```bash
@@ -70,6 +72,12 @@ Requires **Node.js 18+**.
 Full walkthrough: [QUICKSTART.md](QUICKSTART.md)
 Extend & customize: [examples/README.md](examples/README.md)
 Design research (DITA → Twinseed): [docs/dita-research.md](docs/dita-research.md)
+
+## Trust model
+
+Seeds are trusted input, written by the author. Script tags, `javascript:` URLs, and raw HTML in a seed run as written.
+
+The server is for local use. It binds `127.0.0.1` by default, so HTTP and Socket.IO are reachable only from this machine. Set `HOST` to bind another address. Binding a non-loopback host exposes `/render`, `/rpc`, `/feed`, `/context`, editor rooms, and Socket.IO to anyone who can reach that address. There is no authentication.
 
 ## Example
 
