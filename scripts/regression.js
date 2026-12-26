@@ -1,6 +1,6 @@
 /**
- * Regression: render every example and template in lenient and strict modes.
- * Exits non-zero on the first failure with the failing command's output.
+ * Regression: render every example and template in lenient and strict modes,
+ * then assert CLI / HTTP output. Exits non-zero when a check fails.
  * Usage: node scripts/regression.js   (or: npm test)
  */
 
@@ -14,15 +14,38 @@ const cli = path.join(root, 'src', 'cli.js');
 let failed = 0;
 let count = 0;
 
+function assertSmokeOutput(label, args, stdout) {
+  const text = String(stdout ?? '');
+  if (args.includes('--json')) {
+    const parsed = JSON.parse(text);
+    if (typeof parsed.html !== 'string') {
+      throw new Error(`${label}: --json output is missing html`);
+    }
+    if (parsed.ldJson == null || typeof parsed.ldJson !== 'object') {
+      throw new Error(`${label}: --json output is missing ldJson`);
+    }
+    return;
+  }
+  if (args.includes('--emit') || args[0] !== cli) return;
+  if (!text.includes('<')) {
+    throw new Error(`${label}: render produced no HTML`);
+  }
+}
+
 function run(label, args) {
   count++;
   try {
-    execFileSync(process.execPath, args, { cwd: root, stdio: 'pipe' });
+    const stdout = execFileSync(process.execPath, args, {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: 'pipe',
+    });
+    assertSmokeOutput(label, args, stdout);
     console.log(`ok   ${label}`);
   } catch (err) {
     failed++;
     console.error(`FAIL ${label}`);
-    console.error(String(err.stdout ?? '').slice(0, 500));
+    console.error(String(err.stdout ?? err.message ?? '').slice(0, 500));
     console.error(String(err.stderr ?? '').slice(0, 500));
   }
 }
@@ -116,6 +139,8 @@ for (const f of fs.readdirSync(path.join(root, 'live')).filter((f) => f.endsWith
 }
 
 run('doc html escape', [path.join('scripts', 'doc-html-escape.js')]);
+run('cli output assertions', [path.join('scripts', 'assert-cli-output.js')]);
+run('http surface assertions', [path.join('scripts', 'http-surface.js')]);
 
 console.log(`\n${count - failed}/${count} passed`);
 process.exit(failed ? 1 : 0);

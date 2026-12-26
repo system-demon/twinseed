@@ -92,7 +92,26 @@ if (!depAlert) {
   process.exit(1);
 }
 
-const listed = rpc('listWatches', {}, 6);
+// change mode stays quiet when the watched value does not move
+out = rpc(
+  'updateState',
+  { ...base, updates: { version: '2.1', status: 'deprecated' } },
+  6,
+);
+if (out.alerts?.some((a) => a.watchId === 'version-bump')) {
+  console.error('change watch fired without a version change', out.alerts);
+  process.exitCode = 1;
+  process.exit(1);
+}
+
+// when mode is edge-triggered: staying deprecated must not re-fire
+if (out.alerts?.some((a) => a.watchId === 'deprecated')) {
+  console.error('when watch re-fired while status stayed deprecated', out.alerts);
+  process.exitCode = 1;
+  process.exit(1);
+}
+
+const listed = rpc('listWatches', {}, 7);
 console.log(
   JSON.stringify(
     {
