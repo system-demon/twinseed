@@ -15,9 +15,11 @@ npm install
 npm start
 ```
 
+The server binds `127.0.0.1:3847` by default. Set `HOST` to listen on another address (`HOST=0.0.0.0 npm start`); `PORT` still overrides the port.
+
 Open [http://localhost:3847](http://localhost:3847). Edit the fields and submit — the rendered fragment and the JSON-LD panel update together. Open a second tab to see live sync of both layers.
 
-npm scripts: `start` (server), `dev` (server with `--watch` auto-restart), `render` (CLI), `watch` (CLI, re-render on change), `examples` (the two `.js` extension samples).
+npm scripts: `start` (server, binds `127.0.0.1` unless `HOST` is set), `dev` (server with `--watch` auto-restart), `render` (CLI), `watch` (CLI, re-render on change), `examples` (the two `.js` extension samples).
 
 ## CLI
 

@@ -21,6 +21,7 @@ const LIVE_DIR = path.resolve(__dirname, '../../live');
 const EXEMPLAR_DIR = path.resolve(__dirname, '../../exemplar');
 const IA_DIR = path.resolve(__dirname, '../../ia');
 const PORT = Number(process.env.PORT) || 3847;
+const HOST = process.env.HOST || '127.0.0.1';
 
 const app = express();
 app.use(express.json({ limit: '1mb' }));
@@ -394,16 +395,21 @@ io.on('connection', (socket) => {
   });
 });
 
-httpServer.listen(PORT, () => {
-  console.log(`Twinseed listening on http://localhost:${PORT}`);
+httpServer.listen(PORT, HOST, () => {
+  const bound = httpServer.address();
+  const boundHost = bound && typeof bound === 'object' ? bound.address : HOST;
+  const boundPort = bound && typeof bound === 'object' ? bound.port : PORT;
+  const hostForUrl = boundHost.includes(':') ? `[${boundHost}]` : boundHost;
+  const origin = `http://${hostForUrl}:${boundPort}`;
+  console.log(`Twinseed listening on ${boundHost}:${boundPort} (${origin})`);
   console.log(`  JSON-RPC  POST /rpc`);
   console.log(`  Inline    POST /render (raw YAML or { yaml, data })`);
   console.log(`  Feed      GET  /feed?path=examples/17-feed/knowledge.map.yml`);
   console.log(`  Context   GET  /context?path=examples/17-feed/knowledge.map.yml`);
-  console.log(`  Socket.IO ws://localhost:${PORT}`);
-  console.log(`  Demo      http://localhost:${PORT}/`);
-  console.log(`  Live      http://localhost:${PORT}/live/  (live/)`);
-  console.log(`  Editor    http://localhost:${PORT}/live/editor.html`);
-  console.log(`  Exemplar  http://localhost:${PORT}/exemplar/canvas.html`);
+  console.log(`  Socket.IO ws://${hostForUrl}:${boundPort}`);
+  console.log(`  Demo      ${origin}/`);
+  console.log(`  Live      ${origin}/live/  (live/)`);
+  console.log(`  Editor    ${origin}/live/editor.html`);
+  console.log(`  Exemplar  ${origin}/exemplar/canvas.html`);
   console.log(`  Diagram   POST /diagram (graph via PlantUML; ?format=uml for source)`);
 });
