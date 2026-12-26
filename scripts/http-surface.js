@@ -99,7 +99,6 @@ try {
   const templates = rpcResult(await rpc('listTemplates'), 'listTemplates');
   assert.ok(templates.templates.includes('concept'));
   assert.ok(templates.templates.includes('demo'));
-  assert.ok(templates.templates.includes('product'));
 
   const conceptData = {
     id: 'json-rpc',

@@ -133,9 +133,9 @@ assert.match(pack.prompt, /### RDF graph \(DefinedTerm\)/);
 assert.match(pack.prompt, /`rdf-graph` ↔ /);
 
 const keysResolved = cliOut(['examples/12-keys.yml', '--emit', 'resolved']);
-assert.match(keysResolved, /text: WonderWidget/);
-assert.match(keysResolved, /name: WonderWidget/);
 assert.equal(/\{ key:/.test(keysResolved), false);
+assert.match(keysResolved, /https:\/\/example\.com\/support/);
+assert.match(keysResolved, /src: \/logo\.svg/);
 
 const stable = cliJson(['examples/19-versions/api.yml', '--profile', 'version=stable']);
 assert.match(stable.html, /id="auth-stable"/);
