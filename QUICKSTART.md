@@ -32,7 +32,7 @@ node src/cli.js templates/demo.yml --watch    # re-render on change (status on s
 node src/cli.js templates/demo.yml --strict   # validate first (also TWINSEED_STRICT=1)
 
 # Fill {{placeholders}} with entity / graph data
-node src/cli.js templates/product.yml --json id=item_1 name="Widget" price=19.99
+node src/cli.js templates/concept.yml --json id=json-rpc name="JSON-RPC" description="RPC over JSON" version=2.0 status=stable
 
 # Profile for if:/flag: — key=value pairs after the flag, until the next --flag
 # Vocabulary: audience, platform, product, version
@@ -70,8 +70,8 @@ body:
             class: "name"
             text: "Card title"
         - span:
-            class: "price"
-            text: "9.99"
+            class: "version"
+            text: "1.1"
 ```
 
 Notes:
@@ -85,36 +85,33 @@ Notes:
 
 The same tree can carry JSON-LD. `@context` may be a string, an array, or a map (all preserved as-is). Schema.org is used below as a familiar vocabulary; any `@context` works the same way.
 
-**Implicit** — a convention maps a presentational class to a typed entity and harvests child fields (built-ins: `product`, `review`, `article`):
+**Implicit** — a convention maps a presentational class to a typed entity and harvests child fields (built-ins: `definedterm`, `techarticle`, `howto`, `article`):
 
 ```yaml
 div:
-  class: "product"
-  id: "item_1"
+  class: "definedterm"
+  id: "json-ld"
   children:
-    - h1: { class: "name", text: "Widget" }
-    - span: { class: "price", text: "19.99" }
+    - h1: { class: "name", text: "JSON-LD" }
+    - p: { class: "description", text: "A JSON-based concrete syntax for RDF." }
 ```
 
 **Reactive** — `{ ref }` binds graph properties to the presentational content (one fact, two views):
 
 ```yaml
 ld:
-  "@type": Product
-  name: { ref: "#item_1 .name" }
-  offers:
-    "@type": Offer
-    price: { ref: "#item_1 .price" }
-    priceCurrency: USD
+  "@type": DefinedTerm
+  name: { ref: "#json-ld .name" }
+  description: { ref: "#json-ld .description" }
 ```
 
 **Conditional** — `ld_if` picks assertions from a comparison against the ContentMap (operators: `<`, `>`, `<=`, `>=`, `==`, `!=`, `contains`, `exists`):
 
 ```yaml
 ld_if:
-  condition: { ref: "#item_1 .price", operator: "<", value: 100 }
-  then: { "@type": BudgetProduct }
-  else: { "@type": PremiumProduct }
+  condition: { ref: "#json-ld .version", operator: "<", value: 1 }
+  then: { "@type": DraftSpecification }
+  else: { "@type": StableSpecification }
 ```
 
 **Identity** — `@id:` on any element names its graph node; two elements sharing an `@id` deep-merge into one node (differing `@type`s union).
@@ -127,40 +124,39 @@ A top-level `keys:` block binds symbolic names; `{ key: name }` resolves them in
 
 ```yaml
 keys:
-  product-name: "WonderWidget"
-  support: { href: "https://example.com/support" }
+  term-name: "JSON-LD"
+  glossary: { href: "https://www.w3.org/TR/json-ld11/" }
 
 div:
-  class: "product"
-  id: "item_1"
+  class: "definedterm"
+  id: "json-ld"
   ld:
-    "@type": Product
-    name: { key: product-name }
+    "@type": DefinedTerm
+    name: { key: term-name }
   children:
-    - h1: { class: "name", text: { key: product-name } }
-    - a: { href: { key: support }, text: "Support" }
+    - h1: { class: "name", text: { key: term-name } }
+    - a: { href: { key: glossary }, text: "W3C JSON-LD 1.1" }
 ```
 
 Example: [examples/12-keys.yml](examples/12-keys.yml).
 
 ## YAML conventions — `extends:` + `requires:`
 
-Conventions can be declared in the file itself, with single inheritance: fields merge child-over-parent, `@type`s union ancestor-first (`["Product", "Vehicle"]`). `requires:` adds a `--strict` contract — every matching element must carry each selector.
+Conventions can be declared in the file itself, with single inheritance: fields merge child-over-parent, `@type`s union ancestor-first (`["TechArticle", "APIReference"]`). `requires:` adds a `--strict` contract — every matching element must carry each selector.
 
 ```yaml
 conventions:
-  vehicle:
-    extends: product
-    type: Vehicle
-    fields: { sku: ".sku" }
-    requires: [.name, .sku]
+  apidoc:
+    extends: techarticle
+    type: APIReference
+    fields: { identifier: ".identifier" }
+    requires: [.headline, .identifier]
 
-vehicle:            # entity shorthand → <div class="vehicle">
-  id: "car_7"
+apidoc:            # entity shorthand → <div class="apidoc">
+  id: "auth_api"
   children:
-    - h1: { class: "name", text: "Roadster" }
-    - span: { class: "sku", text: "R-1000" }
-    - span: { class: "price", text: "42000" }
+    - h1: { class: "headline", text: "Authentication API" }
+    - span: { class: "identifier", text: "auth-v2" }
 ```
 
 Example: [examples/13-extends.yml](examples/13-extends.yml).
@@ -172,18 +168,18 @@ A top-level `map:` makes the file a publication: the map owns structure (order, 
 ```yaml
 "@context": "https://schema.org"
 map:
-  title: "WonderWidget Docs"
+  title: "Twinseed Docs"
   ld: { "@type": CollectionPage }
-  keys: { product-name: "WonderWidget" }   # cascades into all fragments
+  keys: { seed-name: "Twinseed" }          # cascades into all fragments
   items:
     - key: intro
       include: "intro.yml"                 # relative to the map file
       nav: "Introduction"
-    - key: pricing
-      include: "pricing.yml"
-      nav: "Pricing"
+    - key: concepts
+      include: "concepts.yml"
+      nav: "Concepts"
   relations:
-    - [intro, pricing]                     # related-links pair
+    - [intro, concepts]                    # related-links pair
 ```
 
 ```bash
@@ -262,13 +258,13 @@ curl -s http://localhost:3847/rpc -H "Content-Type: application/json" -d "{
   \"jsonrpc\": \"2.0\",
   \"method\": \"renderComponent\",
   \"params\": {
-    \"componentId\": \"product\",
+    \"componentId\": \"concept\",
     \"data\": {
-      \"id\": \"item_55\",
-      \"name\": \"Quantum Headphones\",
-      \"price\": \"299.00\",
-      \"description\": \"From the future\",
-      \"finish\": \"Matte Black\"
+      \"id\": \"json-rpc\",
+      \"name\": \"JSON-RPC 2.0\",
+      \"description\": \"RPC encoded in JSON\",
+      \"version\": \"2.0\",
+      \"status\": \"stable\"
     }
   },
   \"id\": 1

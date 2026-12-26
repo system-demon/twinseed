@@ -49,20 +49,20 @@ The map owns the publication; fragments own content. Twinseed twist DITA never h
 map:
   title: "Twinseed Docs"
   ld: { "@type": CollectionPage }
-  keys: { product-name: "WonderWidget" }
+  keys: { seed-name: "Twinseed" }
   items:
     - key: intro
       include: "topics/intro.yml"
       nav: "Introduction"
-    - key: pricing
-      include: "topics/pricing.yml"
-      nav: "Pricing"
+    - key: concepts
+      include: "topics/concepts.yml"
+      nav: "Concepts"
       items:
-        - key: tiers
-          include: "topics/tiers.yml"
-          nav: "Tiers"
+        - key: glossary
+          include: "topics/glossary.yml"
+          nav: "Glossary"
   relations:
-    - [intro, pricing]
+    - [intro, concepts]
 ```
 
 Items run through existing include machinery, wrapped in `<section id>`; generated `<nav>` reflects structure; `--doc` = one page, `renderComponent` with a named item = fragment (chunking falls out free). Map-level `keys:` and `@context` cascade; `head:` does not.
@@ -73,21 +73,21 @@ Fixes `{ ref }`'s silent-breakage risk (selector coupling) and `{{params}}`'s co
 
 ```yaml
 keys:
-  product-name: "WonderWidget"        # variable text
-  price: { ref: "#item_1 .price" }    # named selector alias
-  support: { href: "/support" }       # named link
+  term-name: "JSON-LD"                # variable text
+  description: { ref: "#json-ld .description" }  # named selector alias
+  glossary: { href: "/glossary" }     # named link
   logo: "partials/logo.yml"           # named resource
 
 div:
-  class: "product"
-  id: "item_1"
+  class: "definedterm"
+  id: "json-ld"
   ld:
-    "@type": Product
-    name: { key: product-name }
-    offers: { "@type": Offer, price: { key: price } }
+    "@type": DefinedTerm
+    name: { key: term-name }
+    description: { key: description }
   children:
-    - h1: { class: "name", text: { key: product-name } }
-    - a: { href: { key: support }, text: "Support" }
+    - h1: { class: "name", text: { key: term-name } }
+    - a: { href: { key: glossary }, text: "Glossary" }
     - include: { key: logo }
 ```
 
@@ -97,14 +97,14 @@ Resolution order: explicit `{ ref }` > params > file-local `keys:` > including f
 
 ```yaml
 conventions:
-  vehicle:
-    extends: product
-    type: Vehicle
-    fields: { sku: ".sku" }
-    requires: [.name, .sku]
+  apidoc:
+    extends: techarticle
+    type: APIReference
+    fields: { identifier: ".identifier" }
+    requires: [.headline, .identifier]
 ```
 
-Single, shallow inheritance: fields merge child-over-parent, transforms chain parent-first. Fallback lives in the graph: `@type: ["Product", "Vehicle"]` — machinery `unionTypes` already implements. Presentation fallback mirrors it (ancestors match conventions). `requires:` turns information typing into `--strict` field checks — DITA's content-model discipline with zero grammar files. Conventions declarable in YAML, not just JS.
+Single, shallow inheritance: fields merge child-over-parent, transforms chain parent-first. Fallback lives in the graph: `@type: ["TechArticle", "APIReference"]` — machinery `unionTypes` already implements. Presentation fallback mirrors it (ancestors match conventions). `requires:` turns information typing into `--strict` field checks — DITA's content-model discipline with zero grammar files. Conventions declarable in YAML, not just JS.
 
 ### P4 — `if:` / `flag:` + external profiles (ditaval-lite)
 

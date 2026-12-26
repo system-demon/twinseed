@@ -69,8 +69,9 @@ Trigger classes in `ConventionRegistry` auto-emit typed JSON-LD entities (built-
 
 | Class | Type | Looks for |
 |-------|------|-----------|
-| `product` | `Product` | `.name`, `.description`, `.price` |
-| `review` | `Review` | `.reviewBody`, `.rating` |
+| `definedterm` | `DefinedTerm` | `.name`, `.description` |
+| `techarticle` | `TechArticle` | `.headline`, `.description`, `.datePublished`, `.dateModified`, `.author` |
+| `howto` | `HowTo` | `.name`, `.description` |
 | `article` | `Article` | `.headline`, `.author`, `.datePublished` |
 
 ```bash
@@ -121,7 +122,7 @@ Put `class: "event"` on a container and child classes matching `fields`. Point `
 `{{name}}` placeholders are filled from CLI `key=value` or RPC `params.data` — inject entity values into both the view and the derived graph:
 
 ```bash
-npm run render -- examples/07-template.yml --json id=sku_1 name="Bolt" price=4.50 sku="B-100"
+npm run render -- examples/07-template.yml --json id=json-ld name="JSON-LD" description="A JSON-based concrete syntax for RDF." version=1.1
 ```
 
 **Customize:** drop a new file in `templates/my-card.yml`, then call RPC with `"componentId": "my-card"`. Only `[a-zA-Z0-9_-]` names are allowed.
@@ -154,7 +155,7 @@ Wire `registerMethod` in `src/server/index.js` (or an imported plugin) before ac
 
 ## 9. Live client styling — `public/`
 
-The demo mounts RPC HTML into `#mount`. Convention-driven cards are styled via `.mount .product …` in `public/styles.css` (presentation only; the graph is in the JSON-LD panel).
+The demo mounts RPC HTML into `#mount`. Convention-driven cards are styled via `.mount .definedterm …` in `public/styles.css` (presentation only; the graph is in the JSON-LD panel).
 
 **Customize:**
 
@@ -210,11 +211,11 @@ Conventions can be declared in YAML (not just JS) via a top-level `conventions:`
 
 ```yaml
 conventions:
-  vehicle:
-    extends: product        # inherits .name / .description / .price fields
-    type: Vehicle
-    fields: { sku: ".sku" } # child fields override/extend the parent's
-    requires: [.name, .sku] # strict-mode content contract
+  apidoc:
+    extends: techarticle    # inherits .headline / .description / .datePublished / … fields
+    type: APIReference
+    fields: { identifier: ".identifier" } # child fields override/extend the parent's
+    requires: [.headline, .identifier]    # strict-mode content contract
 ```
 
 ```bash
@@ -223,10 +224,10 @@ npm run render -- examples/13-extends.yml --json
 
 Semantics:
 
-- **Fields** merge child-over-parent; **`@type` unions** ancestor-first — `vehicle:` emits `"@type": ["Product", "Vehicle"]`. A child that omits `type` inherits the parent's alone. Product/Review conveniences (Offer/Rating nesting) apply to descendants too.
+- **Fields** merge child-over-parent; **`@type` unions** ancestor-first — `apidoc:` emits `"@type": ["TechArticle", "APIReference"]`. A child that omits `type` inherits the parent's alone. Built-in conveniences (such as Review rating nesting) apply to descendants too.
 - **Transforms** (JS-registered only) chain parent-first. YAML declarations support `type` / `fields` / `extends` / `requires` only.
-- **Entity shorthand** works for YAML conventions: `vehicle:` becomes `<div class="vehicle">`. When an element matches both an ancestor and a descendant convention, only the most specific emits an entity.
-- **`requires:`** turns typing into a `--strict` check: after render, every element matching the convention must have each selector in the ContentMap scoped to its id (e.g. `#car_7 .sku`), or validation errors. Lenient mode renders regardless.
+- **Entity shorthand** works for YAML conventions: `apidoc:` becomes `<div class="apidoc">`. When an element matches both an ancestor and a descendant convention, only the most specific emits an entity.
+- **`requires:`** turns typing into a `--strict` check: after render, every element matching the convention must have each selector in the ContentMap scoped to its id (e.g. `#auth_api .identifier`), or validation errors. Lenient mode renders regardless.
 - Declarations merge into a per-render registry (the global `ConventionRegistry` is never mutated); a YAML declaration wins over a same-named built-in, and file-root blocks in partials merge the same way keys do. Strict mode validates the block itself: `extends` targets must exist, `fields` must map strings to strings.
 
 ---
@@ -386,7 +387,7 @@ node src/cli.js examples/17-feed/knowledge.map.yml --emit rss
 curl -s "http://localhost:3847/feed?path=examples/17-feed/knowledge.map.yml"
 ```
 
-RPC: `renderFeed` (`yaml` | `path` | `componentId`, `format`: atom|rss|json) and `getBacklinks` (inverts `map.relations` plus `isRelatedTo` / `about` / `isBasedOn` edges). This is not a product catalog — keep feed items in the technical-docs vocabulary (DefinedTerm, TechArticle, HowTo, …).
+RPC: `renderFeed` (`yaml` | `path` | `componentId`, `format`: atom|rss|json) and `getBacklinks` (inverts `map.relations` plus `isRelatedTo` / `about` / `isBasedOn` edges). Keep feed items in the technical-docs vocabulary (DefinedTerm, TechArticle, HowTo, …).
 
 Built-in conventions `definedterm`, `techarticle`, and `howto` mirror those types for class→graph harvest.
 
@@ -400,7 +401,7 @@ Watch concept **version** / **status** (or any ContentMap selector) in a session
 node examples/18-knowledge-watch.js
 ```
 
-RPC: `addWatch` / `removeWatch` / `listWatches` / `evaluateWatches`. Modes: `change` (value differs from last sample) and `when` (edge-trigger when a condition becomes true). Live template: `templates/concept.yml` (DefinedTerm — prefer over `product.yml` for docs demos).
+RPC: `addWatch` / `removeWatch` / `listWatches` / `evaluateWatches`. Modes: `change` (value differs from last sample) and `when` (edge-trigger when a condition becomes true). Live template: `templates/concept.yml` (DefinedTerm).
 
 ---
 

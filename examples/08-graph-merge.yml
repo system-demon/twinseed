@@ -38,22 +38,20 @@ article:
         text: "Editor's Choice"
 
 div:
-  class: "product"
-  id: "sku_mug"
+  class: "definedterm"
+  id: "json-ld"
 
-  # No operator → truthiness: availability is asserted because
-  # "#sku_mug .price" resolves to non-empty text.
+  # No operator → truthiness: status is asserted because
+  # "#json-ld .status" resolves to non-empty text.
   ld_if:
-    condition: { ref: "#sku_mug .price" }
+    condition: { ref: "#json-ld .status" }
     then:
-      offers:
-        "@type": Offer
-        availability: "https://schema.org/InStock"
+      creativeWorkStatus: { ref: "#json-ld .status" }
 
   children:
     - span:
         class: "name"
-        text: "Travel Mug"
+        text: "JSON-LD"
     - span:
-        class: "price"
-        text: "79.00"
+        class: "status"
+        text: "stable"
