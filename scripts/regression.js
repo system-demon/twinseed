@@ -140,6 +140,7 @@ for (const f of fs.readdirSync(path.join(root, 'live')).filter((f) => f.endsWith
 
 run('doc html escape', [path.join('scripts', 'doc-html-escape.js')]);
 run('cli output assertions', [path.join('scripts', 'assert-cli-output.js')]);
+run('js-yaml compat assertions', [path.join('scripts', 'js-yaml-compat.js')]);
 run('http surface assertions', [path.join('scripts', 'http-surface.js')]);
 
 console.log(`\n${count - failed}/${count} passed`);

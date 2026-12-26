@@ -28,7 +28,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import yaml from 'js-yaml';
+import { dump as dumpYaml } from './parser/yaml.js';
 import { renderContext } from './parser/context.js';
 import { renderFeed } from './parser/feed.js';
 import { renderYaml, resolveTree, toDocument } from './parser/yamlDom.js';
@@ -136,7 +136,7 @@ function renderOnce() {
       baseDir: path.dirname(filePath),
       profile: profilePairs,
     });
-    process.stdout.write(yaml.dump(tree));
+    process.stdout.write(dumpYaml(tree));
     return;
   }
 

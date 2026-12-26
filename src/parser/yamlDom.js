@@ -3,7 +3,7 @@
  * Recursive YAML object → HTML (presentation) + ContentMap + JSON-LD (graph)
  */
 
-import yaml from 'js-yaml';
+import { load as loadYaml } from './yaml.js';
 import { ContentMap } from './contentMap.js';
 import { buildLdDocument } from './ldResolver.js';
 import { discoverImplicitSchemas, buildRenderRegistry, ConventionRegistry } from './conventions.js';
@@ -252,7 +252,7 @@ export function preprocessYaml(source) {
  * @returns {Record<string, unknown>}
  */
 function parseRoot(yamlSource) {
-  const raw = yaml.load(preprocessYaml(yamlSource));
+  const raw = loadYaml(preprocessYaml(yamlSource));
   if (!raw || typeof raw !== 'object') {
     throw new Error('seed root must be a mapping');
   }

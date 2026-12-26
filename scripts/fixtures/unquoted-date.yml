@@ -1,0 +1,7 @@
+# Unquoted date: YAML 1.2 keeps the scalar as the written text.
+techarticle:
+  id: changelog
+  ld:
+    datePublished: 2026-08-05
+  children:
+    - p: hi
