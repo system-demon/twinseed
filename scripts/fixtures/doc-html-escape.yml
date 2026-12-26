@@ -1,0 +1,19 @@
+# Regression fixture: --doc must keep seed content inside its HTML blocks.
+# JSON-LD name/description contain </script> and <!-- ; head.css contains </style>.
+# On unfixed main those strings break out of the script/style elements.
+
+head:
+  title: "Breakout probe"
+  css: |
+    body { color: #111; }
+    /* </style><script>alert(1)</script> */
+    h1 > span { font-weight: 700; }
+
+"@context": "https://schema.org"
+
+div:
+  ld:
+    "@type": DefinedTerm
+    name: "</script><script>alert(1)</script>"
+    description: "<!--<script>alert(2)</script>-->"
+  h1: "Breakout probe"

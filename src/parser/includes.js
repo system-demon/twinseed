@@ -25,6 +25,7 @@
  * and its head: is dropped (the map owns the composed document's head).
  */
 
+import { AsyncLocalStorage } from 'node:async_hooks';
 import fs from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
@@ -32,6 +33,22 @@ import { preprocessYaml } from './yamlDom.js';
 import { isKeyRef, includePathFromKey } from './keys.js';
 
 const MAX_DEPTH = 20;
+
+/** When set, include targets must realpath inside this directory (HTTP/RPC). */
+const includeRootStore = new AsyncLocalStorage();
+
+/**
+ * Run `fn` with include targets clamped to `root` (typically the repo).
+ * CLI renders leave this unset so authors can still include any local path.
+ * Nested calls replace the root for the duration of `fn`.
+ * @template T
+ * @param {string} root
+ * @param {() => T} fn
+ * @returns {T}
+ */
+export function runWithIncludeRoot(root, fn) {
+  return includeRootStore.run(root, fn);
+}
 
 const isPlainObject = (v) =>
   Boolean(v) && typeof v === 'object' && !Array.isArray(v);
@@ -332,13 +349,74 @@ function mergeClassValues(base, extra) {
   return [...new Set(parts)].join(' ');
 }
 
+/**
+ * Canonical path for clamp checks: realpath of the deepest existing ancestor,
+ * then the missing suffix. Follows symlinks so a link inside the repo that
+ * points outside is treated as outside.
+ * @param {string} target
+ * @returns {string}
+ */
+function realpathOrNearest(target) {
+  const resolved = path.resolve(target);
+  const missing = [];
+  let current = resolved;
+  for (;;) {
+    try {
+      const real = fs.realpathSync(current);
+      return missing.length === 0 ? real : path.join(real, ...missing);
+    } catch (err) {
+      if (!err || err.code !== 'ENOENT') throw err;
+      const parent = path.dirname(current);
+      if (parent === current) return resolved;
+      missing.unshift(path.basename(current));
+      current = parent;
+    }
+  }
+}
+
+/**
+ * @param {string} candidate
+ * @param {string} root
+ * @returns {boolean}
+ */
+function isPathInsideRoot(candidate, root) {
+  const realRoot = realpathOrNearest(root);
+  const realCandidate = realpathOrNearest(candidate);
+  const prefix = realRoot.endsWith(path.sep) ? realRoot : realRoot + path.sep;
+  return realCandidate === realRoot || realCandidate.startsWith(prefix);
+}
+
+/**
+ * @param {string} filePath
+ * @param {string} root
+ * @param {string} rel
+ */
+function assertIncludeInsideRoot(filePath, root, rel) {
+  if (!isPathInsideRoot(filePath, root)) {
+    throw new Error(`include "${rel}" resolves outside the repository`);
+  }
+}
+
 function loadResolved(rel, baseDir, chain, depth, collect) {
   if (!baseDir) {
     throw new Error(
       `include "${rel}" needs a base directory — render from a file (CLI) or pass { baseDir }`,
     );
   }
-  const filePath = path.resolve(baseDir, rel);
+  const includeRoot = includeRootStore.getStore();
+  const logicalPath = path.resolve(baseDir, rel);
+  if (includeRoot) {
+    // Reject before exists/read so a missing outside path cannot be probed
+    // and a present one cannot leak its contents.
+    assertIncludeInsideRoot(logicalPath, includeRoot, rel);
+  }
+  const filePath =
+    includeRoot && fs.existsSync(logicalPath)
+      ? fs.realpathSync(logicalPath)
+      : logicalPath;
+  if (includeRoot) {
+    assertIncludeInsideRoot(filePath, includeRoot, rel);
+  }
   if (chain.includes(filePath)) {
     throw new Error(
       `include cycle: ${[...chain, filePath].join(' → ')}`,
