@@ -7,7 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getBacklinks, renderFeed } from '../parser/feed.js';
 import { renderContext } from '../parser/context.js';
-import { renderYaml, toDocument } from '../parser/yamlDom.js';
+import { ldScriptTag, renderYaml, toDocument } from '../parser/yamlDom.js';
+import { runWithIncludeRoot } from '../parser/includes.js';
 import { parseProfile } from '../parser/profiles.js';
 import {
   getItemState,
@@ -24,6 +25,17 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATES_DIR = path.resolve(__dirname, '../../templates');
 const REPO_ROOT = path.resolve(__dirname, '../..');
+
+/**
+ * Run `fn` with include targets clamped to the repository.
+ * HTTP and JSON-RPC renders use this; the CLI does not.
+ * @template T
+ * @param {() => T} fn
+ * @returns {T}
+ */
+export function withClampedIncludes(fn) {
+  return runWithIncludeRoot(REPO_ROOT, fn);
+}
 
 /**
  * Resolve a client-supplied baseDir for includes, clamped to the repo.
@@ -158,7 +170,7 @@ export const methods = {
     return {
       ...out,
       document: toDocument(
-        { html: out.html, ldJson: out.ldJson, contentMap: out.contentMap, ldScript: `<script type="application/ld+json">${JSON.stringify(out.ldJson, null, 2)}</script>`, head: out.head },
+        { html: out.html, ldJson: out.ldJson, contentMap: out.contentMap, ldScript: ldScriptTag(out.ldJson), head: out.head },
         { title: params.title },
       ),
     };
@@ -443,9 +455,11 @@ export function handleRpc(request, ctx = {}) {
   }
 
   try {
-    const result = method(request.params ?? {}, {
-      sessionId: ctx.sessionId ?? 'default',
-    });
+    const result = withClampedIncludes(() =>
+      method(request.params ?? {}, {
+        sessionId: ctx.sessionId ?? 'default',
+      }),
+    );
     return {
       jsonrpc: '2.0',
       result,

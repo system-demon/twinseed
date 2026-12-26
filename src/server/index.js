@@ -8,7 +8,7 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Server } from 'socket.io';
-import { handleRpc, clampBaseDir, clampSeedPath } from './rpc.js';
+import { handleRpc, clampBaseDir, clampSeedPath, withClampedIncludes } from './rpc.js';
 import { harmonizePlantUmlSvg, jsonDiagramText, plantUmlUrl } from './diagram.js';
 import { renderContext } from '../parser/context.js';
 import { renderFeed } from '../parser/feed.js';
@@ -24,6 +24,11 @@ const PORT = Number(process.env.PORT) || 3847;
 
 const app = express();
 app.use(express.json({ limit: '1mb' }));
+// HTTP renders share the parser with the CLI; clamp includes to the repo
+// so a request cannot walk out through `include:` after baseDir is checked.
+app.use((_req, _res, next) => {
+  withClampedIncludes(next);
+});
 app.use(express.static(PUBLIC_DIR));
 app.use('/live', express.static(LIVE_DIR));
 app.use('/exemplar', express.static(EXEMPLAR_DIR));
