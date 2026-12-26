@@ -1,5 +1,5 @@
 # Skeletal typed card — convention class, graph identity, reactive ref.
-# Local PracticeCanvas vocabulary (see /exemplar/schema.jsonld) — no Schema.org commerce types.
+# Local PracticeCanvas vocabulary (see /exemplar/schema.jsonld).
 
 "@context": "/exemplar/schema.jsonld"
 

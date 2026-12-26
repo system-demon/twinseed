@@ -1,20 +1,17 @@
 # 11 — Entity shorthand: a key matching a registered convention becomes
 # an element carrying that class, so convention-based JSON-LD still fires.
-#   product: → <div class="product">     (not a real HTML tag)
-#   article: → <article class="article"> (real tag is kept)
+#   definedterm: → <div class="definedterm">     (not a real HTML tag)
+#   article:     → <article class="article">     (real tag is kept)
 
-product:
-  id: "sku_42"
+definedterm:
+  id: "json-ld"
   children:
     - h2:
         class: "name"
-        text: "Twinseed Tee"
+        text: "JSON-LD"
     - p:
         class: "description"
-        text: "Soft markup, strong opinions."
-    - span:
-        class: "price"
-        text: "24.50"
+        text: "A JSON-based concrete syntax for RDF."
 
 article:
   id: "post_9"

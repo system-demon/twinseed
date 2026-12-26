@@ -29,7 +29,7 @@ Optional JSON-RPC and WebSockets re-evaluate that pipeline when state changes, s
 **Composition**
 
 - **Map documents** — a top-level `map:` composes fragments into a publication: nested `<section>`s, generated nav, related-links, prev/next pagers, and a `CollectionPage` node with `hasPart` — one structure, three projections
-- **Knowledge feeds** — the same seed projects Atom / RSS (`--emit atom`, `GET /feed`) from TechArticle / DefinedTerm / HowTo-shaped graph nodes — a changelog/concept stream, not a product catalog
+- **Knowledge feeds** — the same seed projects Atom / RSS (`--emit atom`, `GET /feed`) from TechArticle / DefinedTerm / HowTo-shaped graph nodes — a changelog and concept stream
 - **Knowledge watches** — session watches on ContentMap selectors (version, status, …) reuse `ld_if` conditions; Socket.IO emits `knowledgeAlert` when a condition edges true or a watched value changes
 
 **Tooling**
@@ -59,7 +59,7 @@ node src/cli.js examples/14-map/site.map.yml --doc
 # Inspect the resolved tree the renderer consumes
 node src/cli.js examples/12-keys.yml --emit resolved
 
-# Inject concept placeholders (prefer over product.yml for docs demos)
+# Inject concept placeholders
 npm run render -- templates/concept.yml --json \
   id=json-rpc name="JSON-RPC" description="RPC over JSON" version=2.0 status=stable
 
@@ -145,7 +145,7 @@ Methods: `renderComponent`, `renderDocument`, `renderInline`, `renderFeed`, `get
 - `params.profile: { "audience": "admin" }` filters `if:` / `flag:` for that render.
 - `addWatch` / `knowledgeAlert` watch concept fields (version, status, …) over Socket.IO.
 
-Templates are files in `templates/<name>.yml`, selected by `componentId`. Prefer `concept` for technical-docs demos; `product` remains for legacy callers.
+Templates are files in `templates/<name>.yml`, selected by `componentId`. The live demo uses `concept`.
 
 ## The reading room — `/live/`
 

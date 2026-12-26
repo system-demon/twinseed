@@ -1,34 +1,37 @@
 # 04 — ld_if: graph assertions depend on values in the tree
-# price 79 → BudgetProduct; change to 150 and re-render for PremiumProduct
+# version 0.9 → DraftSpecification; change to 1.0 and re-render for StableSpecification
+
+"@context": "https://schema.org"
 
 div:
-  id: "deal_1"
-  class: "offer"
+  id: "json-ld"
+  class: "definedterm"
 
   ld_if:
     condition:
-      ref: "#deal_1 .price"
+      ref: "#json-ld .version"
       operator: "<"
-      value: 100
+      value: 1
     then:
-      "@type": BudgetProduct
-      category: Value
+      "@type": DraftSpecification
+      creativeWorkStatus: Draft
     else:
-      "@type": PremiumProduct
-      category: Luxury
+      "@type": StableSpecification
+      creativeWorkStatus: Published
 
   ld:
-    "@type": Product
-    name: { ref: "#deal_1 .name" }
-    offers:
-      "@type": Offer
-      price: { ref: "#deal_1 .price" }
-      priceCurrency: USD
+    "@type": DefinedTerm
+    name: { ref: "#json-ld .name" }
+    description: { ref: "#json-ld .description" }
+    version: { ref: "#json-ld .version" }
 
   children:
     - h1:
         class: "name"
-        text: "Travel Mug"
+        text: "JSON-LD"
+    - p:
+        class: "description"
+        text: "A JSON-based concrete syntax for RDF."
     - span:
-        class: "price"
-        text: "79.00"
+        class: "version"
+        text: "0.9"

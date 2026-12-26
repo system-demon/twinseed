@@ -1,4 +1,4 @@
-# Static demo: presentational tree + implicit Product / Review graph entities
+# Static demo: presentational tree + implicit DefinedTerm / TechArticle graph entities
 "@context": "https://schema.org"
 "@type": "WebPage"
 "@name": "Twinseed Demo"
@@ -22,25 +22,28 @@ body:
           One seed, two leaves.
           One tree for presentation and for linked data.
       - div:
-          class: "product"
-          id: "item_55"
+          class: "definedterm"
+          id: "json-ld"
           children:
             - h1:
                 class: "name"
-                text: "Quantum Headphones"
+                text: "JSON-LD"
             - p:
                 class: "description"
-                text: "Noise-cancelling headphones from the future."
-            - span:
-                class: "price"
-                text: "299.00"
-      - div:
-          class: "review"
-          id: "review_1"
+                text: "A JSON-based concrete syntax for RDF."
+      - article:
+          class: "techarticle"
+          id: "json-ld-intro"
           children:
+            - h1:
+                class: "headline"
+                text: "JSON-LD for technical docs"
             - p:
-                class: "reviewBody"
-                text: "Absolutely incredible sound quality!"
+                class: "description"
+                text: "Publish a glossary term and its article from the same tree."
             - span:
-                class: "rating"
-                text: "5"
+                class: "author"
+                text: "Twinseed Docs"
+            - time:
+                class: "datePublished"
+                text: "2026-08-04"

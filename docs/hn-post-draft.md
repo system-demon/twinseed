@@ -18,11 +18,12 @@ Recommendation: **#1** — concrete, says what it does, no poetry tax. #3 is the
 >
 > How the graph stays honest:
 >
-> - **Reactive refs** — `name: { ref: "#item_1 .name" }` pulls the assertion from the rendered text itself
-> - **Conditional typing** — `ld_if` changes the entity's `@type` based on actual content values (e.g. price thresholds)
-> - **Conventions** — a class like `product` auto-asserts a typed entity from its children; `extends:` builds new vocabularies by inheritance
+> - **Reactive refs** — `name: { ref: "#json-ld .name" }` pulls the assertion from the rendered text itself
+> - **Conditional typing** — `ld_if` changes the entity's assertions based on actual content values (e.g. a spec version still below 1.0)
+> - **Conventions** — a class like `definedterm` auto-asserts a typed entity from its children; `extends:` builds new vocabularies by inheritance
 > - **Maps, keys, profiles** — composition documents, late-bound indirection, and audience filtering, ideas borrowed from DITA (research doc in the repo)
 > - **Live sync** — JSON-RPC + WebSockets re-render fragments and push HTML *and* graph together when state changes
+> - **Knowledge projections** — the same graph becomes an Atom/RSS concept stream, backlinks, and an LLM knowledge pack
 >
 > Try it in a minute:
 >
@@ -32,25 +33,25 @@ Recommendation: **#1** — concrete, says what it does, no poetry tax. #3 is the
 >
 > The reading room (/live/) has a two-pane editor where the left page is your YAML manuscript and the right book sets itself — presentation on the recto, JSON-LD on the verso. Open the same link in two windows and type; both update.
 >
-> Honest boundaries: this is a working prototype, not a React replacement and not a CMS. It fits entity-shaped pages (docs, datasets, profiles, catalogs) where the page *is* a set of claims. Node 18+, MIT, three runtime deps.
+> Honest boundaries: this is a working prototype, not a React replacement and not a CMS. It fits entity-shaped pages (technical docs, glossaries, concept cards, small publications) where the page *is* a set of claims. Node 18+, MIT, three runtime deps.
 
 ## The example (paste under the comment, ~12 lines)
 
 ```yaml
 "@context": "https://schema.org"
 
-product:                      # convention: a typed entity, no ld: block needed
-  id: "mug_1"
+definedterm:                  # convention: a typed entity, no ld: block needed
+  id: "json-ld"
   ld_if:                      # the graph reads the page's own values
-    condition: { ref: "#mug_1 .price", operator: "<", value: 100 }
-    then: { "@type": BudgetProduct }
-    else: { "@type": PremiumProduct }
+    condition: { ref: "#json-ld .version", operator: "<", value: 1 }
+    then: { creativeWorkStatus: Draft }
+    else: { creativeWorkStatus: Published }
   children:
-    - h1: { class: "name", text: "Travel Mug" }
-    - span: { class: "price", text: "79.00" }
+    - h1: { class: "name", text: "JSON-LD" }
+    - span: { class: "version", text: "0.9" }
 ```
 
-One YAML tree renders the card as HTML and asserts `Product` (fields harvested from the classes) merged with `BudgetProduct` — change 79.00 to 129.00 and the graph changes its mind.
+One YAML tree renders the card as HTML and asserts `DefinedTerm` (fields harvested from the classes) merged with `creativeWorkStatus: Draft` — change 0.9 to 1.1 and the graph changes its mind.
 
 ## Anticipated comments — pre-loaded replies
 
@@ -58,7 +59,7 @@ One YAML tree renders the card as HTML and asserts `Product` (fields harvested f
 You'd wire Schema.org by hand in all of them. Twinseed's difference is that linked data is first-class: refs bind assertions to rendered text, conditionals read the content map, conventions map classes to vocabulary types. It's closer to "Pug with a semantic layer" than to a framework.
 
 **"YAML for markup? Whitespace sensitivity, really?"**
-Fair. It's for structure-shaped documents — entity cards, docs, publications — not freeform prose. Prose goes in block scalars (`|`). The tree shape is the feature: indentation *is* the hierarchy.
+Fair. It's for structure-shaped documents — concept cards, docs, publications — not freeform prose. Prose goes in block scalars (`|`). The tree shape is the feature: indentation *is* the hierarchy.
 
 **"JSON-LD is just SEO plumbing."**
 Schema.org is one `@context`; swap in your own vocabulary. The point isn't rich results — it's that the machine-readable claim and the human-readable page are the same fact. Crawlers, agents, and datasets all read the graph; Google is just the loudest consumer.

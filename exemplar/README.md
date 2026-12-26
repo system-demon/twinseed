@@ -1,7 +1,7 @@
 # exemplar — a scratchpad
 
 Your practice space for the Twinseed flow. Nothing here ships; play freely.
-Typed as **PracticeCanvas** against a local vocabulary — not Schema.org commerce types.
+Typed as **PracticeCanvas** against a local vocabulary for markup and linked data.
 
 One seed, two leaves — and a genetics reading of the same idea. The YAML is the **genome** (the complete specification). From it grow two leaves: the **phenotype** (HTML, for humans) and the **genotype** (JSON-LD / diagram, machine-readable identity). Profiles and `if:`/`flag:` filters are regulatory switches — same genome, different expression.
 
@@ -26,7 +26,7 @@ One seed, two leaves — and a genetics reading of the same idea. The YAML is th
 
 ## Local type
 
-Documents point at `/exemplar/schema.jsonld` and assert `PracticeCanvas` (or `Skeleton`) via `ld:` / YAML `conventions:`. Fields: `name`, `description`, `purpose`, `author`, `status`, `relatedDocs`, `skeletons`, `focus`. Prefer this framing over Product/Offer-style examples while practicing here.
+Documents point at `/exemplar/schema.jsonld` and assert `PracticeCanvas` (or `Skeleton`) via `ld:` / YAML `conventions:`. Fields: `name`, `description`, `purpose`, `author`, `status`, `relatedDocs`, `skeletons`, `focus`.
 
 ## The skeletons
 
