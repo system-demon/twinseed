@@ -35,7 +35,7 @@ import {
   validateTree,
 } from './validate.js';
 import { filterTree, parseProfile } from './profiles.js';
-import { injectParamsDeep, renderTree } from './yamlDom.js';
+import { injectParamsDeep, ldScriptTag, renderTree } from './yamlDom.js';
 
 const isPlainObject = (v) =>
   Boolean(v) && typeof v === 'object' && !Array.isArray(v);
@@ -624,7 +624,7 @@ function extractItem(result, keyedTree, model, registry, item) {
     ...result,
     html: itemResult.html,
     ldJson: itemLd,
-    ldScript: `<script type="application/ld+json">${JSON.stringify(itemLd, null, 2)}</script>`,
+    ldScript: ldScriptTag(itemLd),
     item,
   };
 }
