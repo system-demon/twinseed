@@ -35,13 +35,20 @@ node src/cli.js templates/demo.yml --strict   # validate first (also TWINSEED_ST
 node src/cli.js templates/product.yml --json id=item_1 name="Widget" price=19.99
 
 # Profile for if:/flag: — key=value pairs after the flag, until the next --flag
+# Vocabulary: audience, platform, product, version
 node src/cli.js examples/16-profiles.yml --profile audience=admin platform=web
+node src/cli.js examples/19-versions/api.yml --profile version=stable
 
 # Print the resolved intermediate tree as YAML instead of rendering
 node src/cli.js examples/12-keys.yml --emit resolved
+
+# Other --emit targets (cannot combine with --json or --doc)
+node src/cli.js examples/17-feed/knowledge.map.yml --emit atom
+node src/cli.js examples/17-feed/knowledge.map.yml --emit rss
+node src/cli.js examples/17-feed/knowledge.map.yml --emit context
 ```
 
-`--emit resolved` shows exactly what the renderer consumes: the document after include inlining, profile filtering, `{{param}}` injection, and `{ key }` substitution. It composes with `KEY=value` params and `--profile`; for `map:` documents it prints the assembled tree (sections, nav) pre-render.
+`--emit resolved` shows exactly what the renderer consumes: the document after include inlining, profile filtering, `{{param}}` injection, and `{ key }` substitution. It composes with `KEY=value` params and `--profile`; for `map:` documents it prints the assembled tree (sections, nav) pre-render. `--emit atom` / `--emit rss` project the same graph into an Atom or RSS knowledge feed. `--emit context` prints an LLM knowledge pack (JSON with entities, relations, and a markdown `prompt`).
 
 Via npm: `npm run render -- templates/demo.yml --json`, `npm run watch -- examples/12-keys.yml`.
 
@@ -220,9 +227,12 @@ span:
 
 ```bash
 node src/cli.js examples/16-profiles.yml --profile audience=admin platform=web
+node src/cli.js examples/19-versions/api.yml --profile version=beta
 ```
 
-RPC: `params.profile: { "audience": "admin" }` on `renderComponent`, `renderDocument`, `renderInline`, `updateState`.
+Conventional `version` values for docs slices: `stable`, `beta`, `deprecated` (open string equality, same as the other attributes).
+
+RPC: `params.profile: { "audience": "admin" }` on `renderComponent`, `renderDocument`, `renderInline`, `updateState`, `evaluateWatches`, `renderFeed`, `getBacklinks`, and `renderContext`.
 
 Example: [examples/16-profiles.yml](examples/16-profiles.yml).
 
@@ -232,12 +242,18 @@ Example: [examples/16-profiles.yml](examples/16-profiles.yml).
 |----------|---------|
 | `POST /rpc` | JSON-RPC 2.0 (methods below); also over Socket.IO as `rpc` messages |
 | `POST /render` | Raw YAML (`Content-Type: text/yaml`) or `{ "yaml", "data", "strict" }`; query `?format=json\|html\|doc`, `?strict=1` |
+| `GET /feed` | Atom (default) from `?path=` a repo seed; `?format=atom\|rss\|json`, `?strict=1` |
+| `POST /feed` | Same feed from raw YAML, `{ "yaml", "data", "format" }`, or `{ "path" }` |
+| `GET /context` | LLM knowledge pack from `?path=`; `?promptOnly=1` returns the markdown prompt; optional `?id=` |
+| `POST /diagram` | JSON-LD graph as SVG via PlantUML; `?format=uml` returns diagram source with no network |
 | `GET /health` | `{ ok, service, port }` |
 | `GET /` | Live demo client (`public/`) |
 | `GET /live/` | Reading room (`live/`) |
-| Socket.IO | `pushUpdate` broadcasts HTML + JSON-LD to the session on `updateState` |
+| `GET /exemplar/canvas.html` | Practice canvas (`exemplar/`) |
+| `GET /ia/schema.jsonld` | Diagram highlight schema (`ia/`) |
+| Socket.IO | `pushUpdate` broadcasts HTML + JSON-LD to the session on `updateState`; `knowledgeAlert` when watches fire |
 
-RPC methods: `renderComponent`, `renderDocument`, `renderInline`, `updateState`, `getState`, `listTemplates`, `ping`.
+RPC methods: `renderComponent`, `renderDocument`, `renderInline`, `renderFeed`, `getBacklinks`, `renderContext`, `updateState`, `addWatch`, `removeWatch`, `listWatches`, `evaluateWatches`, `getState`, `listTemplates`, `ping`.
 
 ## Publish over JSON-RPC
 
@@ -276,11 +292,17 @@ The result includes both `html` (presentation) and `ldJson` (graph). Templates l
 | `src/parser/map.js` | `map:` composition documents |
 | `src/parser/profiles.js` | `if:` / `flag:` profile filtering |
 | `src/parser/includes.js` | `include:` partials + `file.yml#id` |
+| `src/parser/feed.js` | Atom / RSS knowledge feed + backlinks |
+| `src/parser/context.js` | LLM knowledge pack (`--emit context` / `GET /context`) |
 | `src/parser/validate.js` | strict-mode validation |
 | `src/server/rpc.js` | JSON-RPC methods |
-| `src/server/index.js` | HTTP + Socket.IO, `public/` + `/live/` mounts |
+| `src/server/index.js` | HTTP + Socket.IO, `public/` + `/live/` + `/exemplar/` + `/ia/` static mounts |
+| `src/server/diagram.js` | PlantUML JSON diagram helper for `POST /diagram` |
 | `templates/` | Named components for RPC |
 | `live/` | Reading room (book-spread demos) |
+| `exemplar/` | Practice canvas, skeletons, local vocabulary |
+| `shell/` | Prompt chrome and tab completion |
+| `ia/` | Diagram highlight JSON-LD schema |
 | `examples/` | Extension & customization walkthrough |
 | `docs/` | DITA research notes |
 
