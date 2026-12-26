@@ -1,0 +1,10 @@
+# Dependabot version updates and security updates for npm.
+# Security updates use this file when Dependabot security updates are enabled
+# on the repository; version updates follow the weekly schedule below.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
