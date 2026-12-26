@@ -35,19 +35,23 @@ const wantSurface = args.includes('--surface');
 
 /** Fixed CLI / profile vocabulary — keep sparse and correct. */
 const SURFACE = {
-  flags: ['--json', '--doc', '--strict', '--watch', '--emit', '--profile', '--help'],
-  emit: ['resolved'],
-  profileKeys: ['audience', 'platform', 'product'],
+  flags: ['--json', '--doc', '--strict', '--watch', '--emit', '--profile', '--help', '-h'],
+  emit: ['resolved', 'atom', 'rss', 'context'],
+  profileKeys: ['audience', 'platform', 'product', 'version'],
   profileValues: {
     audience: ['admin', 'novice'],
     platform: ['web'],
     product: [],
+    version: ['stable', 'beta', 'deprecated'],
   },
   /** Common full pairs from examples / reading room. */
   profilePairs: [
     'audience=admin',
     'audience=novice',
     'platform=web',
+    'version=stable',
+    'version=beta',
+    'version=deprecated',
   ],
   strict: ['on', 'off'],
   mark: ['ok', 'fail'],

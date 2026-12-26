@@ -37,7 +37,7 @@ One emitter: `shell/complete.js`. PowerShell uses `Register-ArgumentCompleter`; 
 | Profile | `audience` / `platform` / `product` / `version` pairs (`audience=admin`, `version=beta`, …) |
 | Strict / mark / prompt | `on`\|`off`, `ok`\|`fail` |
 | Render flags | `--json` `--doc` `--strict` `--watch` `--emit` `--profile` `--help` |
-| After `--emit` | `resolved` |
+| After `--emit` | `resolved` `atom` `rss` `context` |
 
 ```bash
 node shell/complete.js --kind seeds --word exemplar
