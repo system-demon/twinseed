@@ -169,6 +169,9 @@ Templates are files in `templates/<name>.yml`, selected by `componentId`. Prefer
 | `templates/` | Named components for RPC |
 | `public/` | Live demo client |
 | `live/` | Reading room — book-spread demos and their `.yml` sources |
+| `exemplar/` | Practice canvas, skeletons, local vocabulary |
+| `shell/` | Prompt chrome and tab completion |
+| `ia/` | Diagram highlight JSON-LD schema |
 | `examples/` | Syntax and extension samples |
 | `docs/` | Research notes (DITA concepts mapped onto Twinseed) |
 
