@@ -1,7 +1,7 @@
 # 07 — {{placeholders}} filled by CLI key=value or RPC data
 
 div:
-  class: "product"
+  class: "definedterm"
   id: "{{id}}"
   children:
     - h1:
@@ -9,7 +9,7 @@ div:
         text: "{{name}}"
     - p:
         class: "description"
-        text: "SKU {{sku}}"
+        text: "{{description}}"
     - span:
-        class: "price"
-        text: "{{price}}"
+        class: "version"
+        text: "{{version}}"

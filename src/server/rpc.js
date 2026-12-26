@@ -133,7 +133,7 @@ export const methods = {
    * against that profile (P4); echoed back in the result when supplied.
    */
   renderComponent(params = {}, ctx) {
-    const componentId = params.componentId ?? params.template ?? 'product';
+    const componentId = params.componentId ?? params.template ?? 'concept';
     const data = params.data ?? {};
     const sessionId = params.sessionId ?? ctx.sessionId ?? 'default';
     const itemId = data.id ?? params.itemId ?? 'default';
@@ -178,8 +178,7 @@ export const methods = {
 
   /**
    * Update live state and re-render the affected component / seed.
-   * Prefer templates/concept.yml (or params.yaml|path) for knowledge docs;
-   * product.yml remains for legacy demos only.
+   * Prefer templates/concept.yml (or params.yaml|path) for knowledge docs.
    * After render, session knowledge watches are evaluated (edge / change).
    */
   updateState(params = {}, ctx) {

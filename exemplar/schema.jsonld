@@ -65,7 +65,7 @@
       "@id": "https://twinseed.local/exemplar#PracticeCanvas",
       "@type": "rdfs:Class",
       "label": "PracticeCanvas",
-      "comment": "A personal Twinseed scratchpad: YAML manuscript, practice stylesheet, and live HTML + JSON-LD preview for learning markup and linked data — not a commercial catalog."
+      "comment": "A personal Twinseed scratchpad: YAML manuscript, practice stylesheet, and live HTML + JSON-LD preview for learning markup and linked data."
     },
     {
       "@id": "https://twinseed.local/exemplar#Skeleton",

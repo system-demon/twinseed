@@ -1,20 +1,22 @@
 # 13 — YAML-declared conventions with extends: + requires:
-# vehicle inherits product's fields (.name/.description/.price), adds .sku,
-# and the emitted entity unions the types: "@type": ["Product", "Vehicle"].
+# apidoc inherits techarticle's fields (.headline/.description/.datePublished/…),
+# adds .identifier, and the emitted entity unions the types:
+# "@type": ["TechArticle", "APIReference"].
 # requires: is a strict-mode contract — `node src/cli.js examples/13-extends.yml --strict`
-# errors if "#car_7 .name" or "#car_7 .sku" is missing from the ContentMap.
+# errors if "#auth_api .headline" or "#auth_api .identifier" is missing from the ContentMap.
 
 conventions:
-  vehicle:
-    extends: product
-    type: Vehicle
+  apidoc:
+    extends: techarticle
+    type: APIReference
     fields:
-      sku: ".sku"
-    requires: [.name, .sku]
+      identifier: ".identifier"
+    requires: [.headline, .identifier]
 
-vehicle:
-  id: "car_7"
+apidoc:
+  id: "auth_api"
   children:
-    - h1: { class: "name", text: "Roadster" }
-    - span: { class: "sku", text: "R-1000" }
-    - span: { class: "price", text: "42000" }
+    - h1: { class: "headline", text: "Authentication API" }
+    - p: { class: "description", text: "Token exchange for the Twinseed docs API." }
+    - span: { class: "identifier", text: "auth-v2" }
+    - time: { class: "datePublished", text: "2026-08-04" }

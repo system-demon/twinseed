@@ -10,7 +10,7 @@ Sources: [PlantUML JSON](https://plantuml.com/json), Twinseed `src/server/diagra
 
 | Layer today | What happens |
 |---|---|
-| **Types** | Content conventions (`Product`/`PracticeCanvas`/…) plus IA vocab at `/ia/schema.jsonld` for diagram annotation. |
+| **Types** | Content conventions (`DefinedTerm`/`PracticeCanvas`/…) plus IA vocab at `/ia/schema.jsonld` for diagram annotation. |
 | **Diagram emit** | `jsonDiagramText` sanitizes paths, strips `DiagramHighlight` / `DiagramFocusSet` / `diagramFocus`, expands `"*"` path segments, emits `#highlight … <<Role>>`, paper-skins the rest into `@startjson`. |
 | **Still unused** | Array-as-table vs empty `[]`/`{}`, Creole in leaf strings, per-arrow style. |
 

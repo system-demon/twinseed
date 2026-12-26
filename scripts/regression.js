@@ -73,15 +73,14 @@ run('17-feed --emit rss', [cli, 'examples/17-feed/knowledge.map.yml', '--emit', 
 run('17-feed --emit context', [cli, 'examples/17-feed/knowledge.map.yml', '--emit', 'context']);
 
 run('demo.yml --strict', [cli, 'templates/demo.yml', '--strict']);
-run('product.yml --strict (params)', [
+run('07-template.yml --strict (params)', [
   cli,
-  'templates/product.yml',
+  'examples/07-template.yml',
   '--strict',
-  'id=t1',
-  'name=T',
-  'price=9',
-  'description=D',
-  'finish=F',
+  'id=json-ld',
+  'name=JSON-LD',
+  'description=A JSON-based concrete syntax for RDF.',
+  'version=1.1',
 ]);
 
 run('emit keys', [cli, 'examples/12-keys.yml', '--emit', 'resolved']);
