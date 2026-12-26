@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getBacklinks, renderFeed } from '../parser/feed.js';
 import { renderContext } from '../parser/context.js';
-import { renderYaml, toDocument } from '../parser/yamlDom.js';
+import { ldScriptTag, renderYaml, toDocument } from '../parser/yamlDom.js';
 import { parseProfile } from '../parser/profiles.js';
 import {
   getItemState,
@@ -158,7 +158,7 @@ export const methods = {
     return {
       ...out,
       document: toDocument(
-        { html: out.html, ldJson: out.ldJson, contentMap: out.contentMap, ldScript: `<script type="application/ld+json">${JSON.stringify(out.ldJson, null, 2)}</script>`, head: out.head },
+        { html: out.html, ldJson: out.ldJson, contentMap: out.contentMap, ldScript: ldScriptTag(out.ldJson), head: out.head },
         { title: params.title },
       ),
     };
