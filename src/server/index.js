@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Server } from 'socket.io';
 import { handleRpc, clampBaseDir, clampSeedPath, withClampedIncludes } from './rpc.js';
-import { harmonizePlantUmlSvg, jsonDiagramText, plantUmlUrl } from './diagram.js';
+import { jsonDiagramSvg, jsonDiagramText } from './diagram.js';
 import { renderContext } from '../parser/context.js';
 import { renderFeed } from '../parser/feed.js';
 import { renderYaml, toDocument } from '../parser/yamlDom.js';
@@ -98,13 +98,13 @@ app.post(
 );
 
 /**
- * Diagram the JSON-LD graph via the public PlantUML server (network-dependent).
+ * Diagram the JSON-LD graph as local SVG. No PlantUML server and no network.
  * Same body contract as /render. Query: ?format=uml (diagram source) | svg (default)
  */
 app.post(
   '/diagram',
   express.text({ type: ['text/*', 'application/yaml', 'application/x-yaml'], limit: '1mb' }),
-  async (req, res) => {
+  (req, res) => {
     try {
       let source;
       let data = {};
@@ -127,27 +127,13 @@ app.post(
         profile,
         baseDir: clampBaseDir(req.body?.baseDir ?? req.query.baseDir),
       });
-      const uml = jsonDiagramText(result.ldJson);
 
-      if (req.query.format === 'uml') return res.type('text/plain').send(uml);
-
-      const upstream = await fetch(plantUmlUrl(uml, 'svg'), {
-        signal: AbortSignal.timeout(10_000),
-      });
-      if (!upstream.ok) {
-        return res
-          .status(502)
-          .json({ error: `PlantUML server returned ${upstream.status}` });
+      if (req.query.format === 'uml') {
+        return res.type('text/plain').send(jsonDiagramText(result.ldJson));
       }
-      const svg = await upstream.text();
-      // PlantUML returns 200 with an error SVG for many bad diagrams
-      if (/Syntax Error/i.test(svg) && !/data-diagram-type/i.test(svg)) {
-        return res.status(502).json({ error: 'PlantUML failed to render diagram' });
-      }
-      return res.type('image/svg+xml').send(harmonizePlantUmlSvg(svg));
+      return res.type('image/svg+xml').send(jsonDiagramSvg(result.ldJson));
     } catch (err) {
-      const status = err.name === 'TimeoutError' || err.name === 'AbortError' ? 504 : 400;
-      return res.status(status).json({ error: err.message });
+      return res.status(400).json({ error: err.message });
     }
   },
 );
@@ -411,5 +397,5 @@ httpServer.listen(PORT, HOST, () => {
   console.log(`  Live      ${origin}/live/  (live/)`);
   console.log(`  Editor    ${origin}/live/editor.html`);
   console.log(`  Exemplar  ${origin}/exemplar/canvas.html`);
-  console.log(`  Diagram   POST /diagram (graph via PlantUML; ?format=uml for source)`);
+  console.log(`  Diagram   POST /diagram (local SVG; ?format=uml for PlantUML source)`);
 });

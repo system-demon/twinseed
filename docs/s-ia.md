@@ -16,6 +16,6 @@ Vocab: [`/ia/schema.jsonld`](../ia/schema.jsonld) —
 - `DiagramFocusSet` + `highlights` / root `diagramFocus`
 - Wildcard path segment `"*"` on `highlightPath` (Twinseed fans out to concrete `#highlight` lines)
 
-Emitter: `src/server/diagram.js` strips IA annotation nodes, expands wildcards against the body, emits `#highlight … <<Role>>`, keeps the paper/ink theme.
+Emitter: `src/server/diagram.js` strips IA annotation nodes, expands wildcards against the body, emits `#highlight … <<Role>>` for PlantUML source, and draws the same graph as local SVG with the paper/ink theme and role colors. `POST /diagram` does not call plantuml.com.
 
 Exemplar: [`exemplar/templates/diagram-focus.skel.yml`](../exemplar/templates/diagram-focus.skel.yml). Nominations / rationale: [`s-ia-type-nominations.md`](./s-ia-type-nominations.md).
