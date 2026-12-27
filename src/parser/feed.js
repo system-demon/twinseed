@@ -6,7 +6,7 @@
  * syndication entries. Not a storefront catalog.
  */
 
-import yaml from 'js-yaml';
+import { load as loadYaml } from './yaml.js';
 import { isMapDocument, resolveMapTree } from './map.js';
 import { preprocessYaml, renderYaml } from './yamlDom.js';
 
@@ -283,7 +283,7 @@ function looksLikeFeedEntity(node) {
  * @param {{ baseDir?: string, strict?: boolean, profile?: Record<string, unknown> | string[], id?: string }} [options]
  */
 export function getBacklinks(yamlSource, options = {}) {
-  const raw = yaml.load(preprocessYaml(yamlSource));
+  const raw = loadYaml(preprocessYaml(yamlSource));
   if (!raw || typeof raw !== 'object') {
     throw new Error('seed root must be a mapping');
   }

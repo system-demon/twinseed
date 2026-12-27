@@ -1,0 +1,6 @@
+# Merge keys should still expand after js-yaml 5.
+base: &base
+  p: hi
+copy:
+  <<: *base
+  p: yo

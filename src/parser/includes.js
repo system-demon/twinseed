@@ -28,7 +28,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import fs from 'node:fs';
 import path from 'node:path';
-import yaml from 'js-yaml';
+import { load as loadYaml } from './yaml.js';
 import { preprocessYaml } from './yamlDom.js';
 import { isKeyRef, includePathFromKey } from './keys.js';
 
@@ -425,7 +425,7 @@ function loadResolved(rel, baseDir, chain, depth, collect) {
   if (!fs.existsSync(filePath)) {
     throw new Error(`include not found: ${rel} (resolved: ${filePath})`);
   }
-  const parsed = yaml.load(preprocessYaml(fs.readFileSync(filePath, 'utf8')));
+  const parsed = loadYaml(preprocessYaml(fs.readFileSync(filePath, 'utf8')));
   if (parsed === null || parsed === undefined) return {};
   const harvested = harvestFileRoot(parsed, collect);
   return walk(harvested, path.dirname(filePath), [...chain, filePath], depth + 1, collect);

@@ -1,0 +1,4 @@
+# Explicit !!binary should still load.
+p: hi
+bin: !!binary |
+  Zg==
