@@ -127,6 +127,7 @@ run('concept.yml --strict (params)', [
   'status=stable',
 ]);
 run('diagram-highlights.js', [path.join('scripts', 'diagram-highlights.js')]);
+run('diagram-offline.js', [path.join('scripts', 'diagram-offline.js')]);
 run('include-clamp.js', [path.join('scripts', 'include-clamp.js')]);
 run('diagram-focus.skel.yml --json', [
   cli,

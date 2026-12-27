@@ -1,6 +1,6 @@
 /**
- * PlantUML text encoding (deflate + custom base64) — dependency-free.
- * Also builds @startjson diagram text from a JSON-LD document.
+ * Local JSON diagram SVG, plus PlantUML @startjson text and URL encoding.
+ * SVG rendering stays in-process so /diagram works with no network.
  */
 
 import zlib from 'node:zlib';
@@ -383,6 +383,231 @@ export function jsonDiagramText(ldJson) {
   const { body, lines } = extractDiagramHighlights(safe);
   const directives = lines.length ? `${lines.join('\n')}\n` : '';
   return `@startjson\n${TWINSEED_JSON_SKIN}\n${directives}${JSON.stringify(body, null, 2)}\n@endjson`;
+}
+
+const SVG_FONT = 12;
+const SVG_CHAR_W = 7.2;
+const SVG_LINE_H = 18;
+const SVG_PAD = 10;
+const SVG_GAP = 10;
+const SVG_ROW_GAP = 4;
+const SVG_MAX_LEAF = 52;
+
+const ROLE_FILL = {
+  Focus: { bg: '#2e5a4a', fg: '#f5f0e4' },
+  Warning: { bg: '#b3541e', fg: '#f5f0e4' },
+  StatusOk: { bg: '#3d6b4f', fg: '#f5f0e4' },
+  StatusBad: { bg: '#8b3a2a', fg: '#f5f0e4' },
+};
+
+/**
+ * @param {unknown} value
+ * @returns {string}
+ */
+function escapeXml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/**
+ * @param {string} text
+ * @returns {number}
+ */
+function textWidth(text) {
+  return Math.ceil(String(text).length * SVG_CHAR_W);
+}
+
+/**
+ * @param {unknown} value
+ * @returns {string}
+ */
+function formatLeaf(value) {
+  if (value === null) return 'null';
+  if (typeof value === 'string') return JSON.stringify(value);
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  return JSON.stringify(value);
+}
+
+/**
+ * @param {string} text
+ * @returns {string[]}
+ */
+function wrapLeaf(text) {
+  const raw = String(text);
+  if (raw.length <= SVG_MAX_LEAF) return [raw];
+  /** @type {string[]} */
+  const lines = [];
+  let rest = raw;
+  while (rest.length > SVG_MAX_LEAF) {
+    let cut = rest.lastIndexOf(' ', SVG_MAX_LEAF);
+    if (cut < SVG_MAX_LEAF / 2) cut = SVG_MAX_LEAF;
+    lines.push(rest.slice(0, cut));
+    rest = rest.slice(cut).trimStart();
+  }
+  if (rest) lines.push(rest);
+  return lines;
+}
+
+/**
+ * @param {unknown} body
+ * @param {{ segments: string[], role?: string }[]} specs
+ * @returns {Map<string, string>}
+ */
+function highlightIndex(body, specs) {
+  /** @type {Map<string, string>} */
+  const map = new Map();
+  for (const spec of specs) {
+    const paths = spec.segments.includes('*')
+      ? expandWildcardPath(spec.segments, body)
+      : [spec.segments];
+    for (const path of paths) {
+      map.set(path.join('\u0000'), spec.role || 'Focus');
+    }
+  }
+  return map;
+}
+
+/**
+ * @param {string[]} path
+ * @returns {string}
+ */
+function pathKey(path) {
+  return path.join('\u0000');
+}
+
+/**
+ * @typedef {{ w: number, h: number, draw: (x: number, y: number) => string }} SvgBox
+ */
+
+/**
+ * @param {unknown} value
+ * @param {string[]} path
+ * @param {Map<string, string>} highlights
+ * @returns {SvgBox}
+ */
+function layoutValue(value, path, highlights) {
+  if (Array.isArray(value)) return layoutCollection(value.map((item, i) => [String(i), item]), path, highlights, true);
+  if (value && typeof value === 'object') {
+    return layoutCollection(Object.entries(value), path, highlights, false);
+  }
+  return layoutLeaf(formatLeaf(value), path, highlights);
+}
+
+/**
+ * @param {string} text
+ * @param {string[]} path
+ * @param {Map<string, string>} highlights
+ * @returns {SvgBox}
+ */
+function layoutLeaf(text, path, highlights) {
+  const lines = wrapLeaf(text);
+  const w = Math.max(...lines.map(textWidth), 12) + 8;
+  const h = lines.length * SVG_LINE_H;
+  const role = highlights.get(pathKey(path));
+  const fill = role ? (ROLE_FILL[role] ?? ROLE_FILL.Focus) : null;
+  return {
+    w,
+    h,
+    draw(x, y) {
+      const parts = [];
+      if (fill) {
+        parts.push(
+          `<rect x="${x - 3}" y="${y - 1}" width="${w}" height="${h + 2}" rx="2" fill="${fill.bg}"/>`,
+        );
+      }
+      const color = fill ? fill.fg : '#221d15';
+      lines.forEach((line, i) => {
+        parts.push(
+          `<text x="${x}" y="${y + 13 + i * SVG_LINE_H}" fill="${color}" font-family="Courier, monospace" font-size="${SVG_FONT}">${escapeXml(line)}</text>`,
+        );
+      });
+      return parts.join('');
+    },
+  };
+}
+
+/**
+ * @param {Array<[string, unknown]>} entries
+ * @param {string[]} path
+ * @param {Map<string, string>} highlights
+ * @param {boolean} isArray
+ * @returns {SvgBox}
+ */
+function layoutCollection(entries, path, highlights, isArray) {
+  const role = highlights.get(pathKey(path));
+  const fill = role ? (ROLE_FILL[role] ?? ROLE_FILL.Focus) : null;
+  if (!entries.length) {
+    const label = isArray ? '[]' : '{}';
+    return layoutLeaf(label, path, highlights);
+  }
+
+  const rows = entries.map(([key, child]) => {
+    const childPath = [...path, key];
+    const keyRole = highlights.get(pathKey(childPath));
+    const keyFill = keyRole ? (ROLE_FILL[keyRole] ?? ROLE_FILL.Focus) : null;
+    const keyLabel = isArray ? `[${key}]` : key;
+    const keyW = textWidth(keyLabel) + 8;
+    const childBox = layoutValue(child, childPath, highlights);
+    return { keyLabel, keyW, keyFill, childBox, h: Math.max(SVG_LINE_H, childBox.h) };
+  });
+
+  const innerW = Math.max(...rows.map((row) => row.keyW + SVG_GAP + row.childBox.w));
+  const innerH = rows.reduce((sum, row) => sum + row.h, 0) + SVG_ROW_GAP * (rows.length - 1);
+  const w = innerW + SVG_PAD * 2;
+  const h = innerH + SVG_PAD * 2;
+
+  return {
+    w,
+    h,
+    draw(x, y) {
+      const parts = [];
+      const stroke = fill ? fill.bg : '#d8cdb4';
+      const bg = fill ? fill.bg : '#f5f0e4';
+      parts.push(
+        `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${bg}" stroke="${stroke}" stroke-width="1"/>`,
+      );
+      let cy = y + SVG_PAD;
+      for (const row of rows) {
+        const keyColor = row.keyFill ? row.keyFill.fg : fill ? fill.fg : '#6b6151';
+        if (row.keyFill) {
+          parts.push(
+            `<rect x="${x + SVG_PAD - 3}" y="${cy - 1}" width="${row.keyW}" height="${SVG_LINE_H + 2}" rx="2" fill="${row.keyFill.bg}"/>`,
+          );
+        }
+        parts.push(
+          `<text x="${x + SVG_PAD}" y="${cy + 13}" fill="${keyColor}" font-family="Courier, monospace" font-size="${SVG_FONT}">${escapeXml(row.keyLabel)}</text>`,
+        );
+        parts.push(row.childBox.draw(x + SVG_PAD + row.keyW + SVG_GAP, cy));
+        cy += row.h + SVG_ROW_GAP;
+      }
+      return parts.join('');
+    },
+  };
+}
+
+/**
+ * Render the JSON-LD graph as a self-contained SVG. No network, no PlantUML
+ * process: nested objects become paper boxes, highlight paths take role colors.
+ * @param {unknown} ldJson
+ * @returns {string}
+ */
+export function jsonDiagramSvg(ldJson) {
+  const safe = sanitizeLdForDiagram(ldJson) ?? {};
+  const { body, specs } = extractDiagramHighlights(safe);
+  const highlights = highlightIndex(body, specs);
+  const root = layoutValue(body, [], highlights);
+  const margin = 12;
+  const width = Math.ceil(root.w + margin * 2);
+  const height = Math.ceil(root.h + margin * 2);
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" data-diagram-type="twinseed-json">`,
+    `<rect width="100%" height="100%" fill="#f5f0e4"/>`,
+    root.draw(margin, margin),
+    '</svg>',
+  ].join('');
 }
 
 /**

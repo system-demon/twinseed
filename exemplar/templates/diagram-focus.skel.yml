@@ -1,7 +1,7 @@
 # Diagram focus — s-ia types in a genotype
 # DiagramFocusSet + DiagramHighlight + highlightPath ("*" wildcards) + HighlightRole
-# → PlantUML #highlight lines. Open on the canvas verso, or:
-# POST /diagram?format=uml with this YAML.
+# → local SVG highlights, and PlantUML #highlight lines with ?format=uml.
+# Open on the canvas verso, or POST /diagram with this YAML.
 #
 # Note: quote "*" in YAML — a bare * is an alias indicator.
 

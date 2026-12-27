@@ -243,7 +243,7 @@ Example: [examples/16-profiles.yml](examples/16-profiles.yml).
 | `GET /feed` | Atom (default) from `?path=` a repo seed; `?format=atom\|rss\|json`, `?strict=1` |
 | `POST /feed` | Same feed from raw YAML, `{ "yaml", "data", "format" }`, or `{ "path" }` |
 | `GET /context` | LLM knowledge pack from `?path=`; `?promptOnly=1` returns the markdown prompt; optional `?id=` |
-| `POST /diagram` | JSON-LD graph as SVG via PlantUML; `?format=uml` returns diagram source with no network |
+| `POST /diagram` | JSON-LD graph as local SVG; `?format=uml` returns PlantUML `@startjson` source |
 | `GET /health` | `{ ok, service, port }` |
 | `GET /` | Live demo client (`public/`) |
 | `GET /live/` | Reading room (`live/`) |
@@ -295,7 +295,7 @@ The result includes both `html` (presentation) and `ldJson` (graph). Templates l
 | `src/parser/validate.js` | strict-mode validation |
 | `src/server/rpc.js` | JSON-RPC methods |
 | `src/server/index.js` | HTTP + Socket.IO, `public/` + `/live/` + `/exemplar/` + `/ia/` static mounts |
-| `src/server/diagram.js` | PlantUML JSON diagram helper for `POST /diagram` |
+| `src/server/diagram.js` | Local JSON diagram SVG and PlantUML `@startjson` text for `POST /diagram` |
 | `templates/` | Named components for RPC |
 | `live/` | Reading room (book-spread demos) |
 | `exemplar/` | Practice canvas, skeletons, local vocabulary |
